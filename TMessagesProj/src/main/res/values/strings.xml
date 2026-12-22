@@ -3401,6 +3401,14 @@
     <!--passcode view-->
     <string name="Passcode">Passcode Lock</string>
     <string name="HiddenAccounts">Hidden Accounts</string>
+    <string name="HiddenAccountsDuress">Emergency sign-out</string>
+    <string name="HiddenAccountsDuressSet">Set emergency PIN</string>
+    <string name="HiddenAccountsDuressChange">Change emergency PIN</string>
+    <string name="HiddenAccountsDuressDisable">Disable emergency PIN</string>
+    <string name="HiddenAccountsDuressCache">Clear cache on emergency sign-out</string>
+    <string name="HiddenAccountsDuressEnter">Enter 6 digits</string>
+    <string name="HiddenAccountsDuressConflict">The first four digits of the emergency PIN cannot match a hidden account unlock code.</string>
+    <string name="HiddenAccountsDuressInfo">Typing this six-digit PIN in chat search immediately signs out all hidden accounts and removes their local Gram Wallet data. Cache cleanup skips shared files.</string>
     <string name="HiddenAccountsOptions">Options</string>
     <string name="HiddenAccountsStealthMode">Stealth mode</string>
     <string name="HiddenAccountsStealthModeRequiresPasscodeOff">Turn off Telegram passcode before enabling stealth mode.</string>

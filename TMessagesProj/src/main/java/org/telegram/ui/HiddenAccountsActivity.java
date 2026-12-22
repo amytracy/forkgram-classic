@@ -41,6 +41,9 @@ public class HiddenAccountsActivity extends UniversalFragment {
 
     private static final int ID_STEALTH_MODE = 1;
     private static final int ID_SETTINGS_ONLY_WHEN_HIDDEN = 2;
+    private static final int ID_DURESS = 3;
+    private static final int ID_DURESS_DISABLE = 4;
+    private static final int ID_DURESS_CACHE = 5;
     private static final int ACCOUNT_ID_OFFSET = 100;
 
     @Override
@@ -57,7 +60,7 @@ public class HiddenAccountsActivity extends UniversalFragment {
 
         boolean hasPasscode = !SharedConfig.passcodeHash.isEmpty();
         boolean canUseHiddenAccounts = HiddenAccountHelper.canUseHiddenAccounts();
-        boolean hasHiddenAccounts = HiddenAccountHelper.hasAnyHiddenAccounts();
+        boolean unlocked = HiddenAccountHelper.isUnlockedHiddenAccount(currentAccount);
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.HiddenAccountsOptions)));
         items.add(UItem.asCheck(ID_STEALTH_MODE, LocaleController.getString(R.string.HiddenAccountsStealthMode))
@@ -65,7 +68,7 @@ public class HiddenAccountsActivity extends UniversalFragment {
                 .setEnabled(!hasPasscode));
         items.add(UItem.asCheck(ID_SETTINGS_ONLY_WHEN_HIDDEN, LocaleController.getString(R.string.HiddenAccountsOnlyShowWhenSignedInAsHiddenAccount))
                 .setChecked(HiddenAccountHelper.isSettingsVisibleOnlyWhenSignedInAsHiddenAccount())
-                .setEnabled(hasHiddenAccounts));
+                .setEnabled(unlocked));
         if (hasPasscode) {
             items.add(UItem.asShadow(LocaleController.getString(R.string.HiddenAccountsPasscodeModeInfo)));
         } else if (HiddenAccountHelper.isStealthModeEnabled()) {
@@ -74,11 +77,27 @@ public class HiddenAccountsActivity extends UniversalFragment {
             items.add(UItem.asShadow(LocaleController.getString(R.string.HiddenAccountsNeedsPasscodeOrStealthMode)));
         }
 
+        if (unlocked) {
+            boolean configured = HiddenAccountHelper.hasDuressPin();
+            items.add(UItem.asHeader(LocaleController.getString(R.string.HiddenAccountsDuress)));
+            items.add(UItem.asButton(ID_DURESS, LocaleController.getString(configured
+                    ? R.string.HiddenAccountsDuressChange : R.string.HiddenAccountsDuressSet)));
+            if (configured) {
+                items.add(UItem.asButton(ID_DURESS_DISABLE, LocaleController.getString(R.string.HiddenAccountsDuressDisable)));
+            }
+            items.add(UItem.asCheck(ID_DURESS_CACHE, LocaleController.getString(R.string.HiddenAccountsDuressCache))
+                    .setChecked(HiddenAccountHelper.clearCacheOnDuress()));
+            items.add(UItem.asShadow(LocaleController.getString(R.string.HiddenAccountsDuressInfo)));
+        }
+
         items.add(UItem.asHeader(LocaleController.getString(R.string.HiddenAccountsAccounts)));
         TextPaint titlePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         titlePaint.setTextSize(AndroidUtilities.dp(16));
         int titleMaxWidth = AndroidUtilities.displaySize.x - AndroidUtilities.dp(160);
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+            if (HiddenAccountHelper.isAccountHidden(a) && !HiddenAccountHelper.isUnlockedHiddenAccount(a)) {
+                continue;
+            }
             TLRPC.User user = UserConfig.getInstance(a).getCurrentUser();
             if (user == null) {
                 continue;
@@ -98,6 +117,23 @@ public class HiddenAccountsActivity extends UniversalFragment {
         }
         if (item.id == ID_SETTINGS_ONLY_WHEN_HIDDEN) {
             toggleSettingsVisibility();
+            return;
+        }
+        if (item.id == ID_DURESS || item.id == ID_DURESS_DISABLE || item.id == ID_DURESS_CACHE) {
+            if (!HiddenAccountHelper.isUnlockedHiddenAccount(currentAccount)) {
+                return;
+            }
+            if (item.id == ID_DURESS_CACHE) {
+                HiddenAccountHelper.setClearCacheOnDuress(!HiddenAccountHelper.clearCacheOnDuress());
+                listView.adapter.update(true);
+            } else if (item.id == ID_DURESS_DISABLE) {
+                showCurrentCodeDialog(currentAccount, () -> {
+                    HiddenAccountHelper.disableDuressPin();
+                    listView.adapter.update(true);
+                });
+            } else {
+                showCurrentCodeDialog(currentAccount, () -> showCodeDialog(currentAccount, true, true));
+            }
             return;
         }
         if (item.id >= ACCOUNT_ID_OFFSET) {
@@ -145,7 +181,7 @@ public class HiddenAccountsActivity extends UniversalFragment {
     }
 
     private void toggleSettingsVisibility() {
-        if (!HiddenAccountHelper.hasAnyHiddenAccounts()) {
+        if (!HiddenAccountHelper.isUnlockedHiddenAccount(currentAccount)) {
             return;
         }
         HiddenAccountHelper.setSettingsVisibleOnlyWhenSignedInAsHiddenAccount(!HiddenAccountHelper.isSettingsVisibleOnlyWhenSignedInAsHiddenAccount());
@@ -255,13 +291,17 @@ public class HiddenAccountsActivity extends UniversalFragment {
     }
 
     private void showSetUnlockCodeDialog(int account, boolean replacing) {
+        showCodeDialog(account, replacing, false);
+    }
+
+    private void showCodeDialog(int account, boolean replacing, boolean duress) {
         Context context = getParentActivity();
         if (context == null) {
             return;
         }
 
-        EditTextBoldCursor firstField = createCodeField(context, LocaleController.getString(R.string.HiddenAccountsEnterUnlockCode));
-        EditTextBoldCursor secondField = createCodeField(context, LocaleController.getString(R.string.HiddenAccountsConfirmUnlockCode));
+        EditTextBoldCursor firstField = createCodeField(context, LocaleController.getString(duress ? R.string.HiddenAccountsDuressEnter : R.string.HiddenAccountsEnterUnlockCode), duress ? 6 : 4);
+        EditTextBoldCursor secondField = createCodeField(context, LocaleController.getString(R.string.HiddenAccountsConfirmUnlockCode), duress ? 6 : 4);
 
         LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -270,8 +310,8 @@ public class HiddenAccountsActivity extends UniversalFragment {
         layout.addView(secondField, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 36, Gravity.FILL_HORIZONTAL, 0, 12, 0, 0));
 
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
-        builder.setTitle(LocaleController.getString(replacing ? R.string.HiddenAccountsChangeUnlockCode : R.string.HiddenAccountsHideAccount));
-        builder.setMessage(LocaleController.getString(R.string.HiddenAccountsUnlockCodeInfo));
+        builder.setTitle(LocaleController.getString(duress ? R.string.HiddenAccountsDuress : replacing ? R.string.HiddenAccountsChangeUnlockCode : R.string.HiddenAccountsHideAccount));
+        builder.setMessage(LocaleController.getString(duress ? R.string.HiddenAccountsDuressInfo : R.string.HiddenAccountsUnlockCodeInfo));
         builder.setView(layout);
         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
         builder.setPositiveButton(LocaleController.getString(replacing ? R.string.Save : R.string.HiddenAccountsHideAccountAction), null);
@@ -283,9 +323,18 @@ public class HiddenAccountsActivity extends UniversalFragment {
             alertDialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String firstCode = firstField.getText().toString();
                 String secondCode = secondField.getText().toString();
-                int validation = HiddenAccountHelper.validateUnlockCode(account, firstCode);
+                if (!TextUtils.equals(firstCode, secondCode)) {
+                    AlertsCreator.showSimpleAlert(this, LocaleController.getString(R.string.HiddenAccountsUnlockCodesDoNotMatch));
+                    return;
+                }
+                int validation = duress ? HiddenAccountHelper.setDuressPin(firstCode)
+                        : HiddenAccountHelper.validateUnlockCode(account, firstCode);
+                if (validation == HiddenAccountHelper.VALIDATE_CODE_DURESS_CONFLICT) {
+                    AlertsCreator.showSimpleAlert(this, LocaleController.getString(R.string.HiddenAccountsDuressConflict));
+                    return;
+                }
                 if (validation == HiddenAccountHelper.VALIDATE_CODE_INVALID) {
-                    AlertsCreator.showSimpleAlert(this, LocaleController.getString(R.string.HiddenAccountsInvalidUnlockCode));
+                    AlertsCreator.showSimpleAlert(this, LocaleController.getString(duress ? R.string.HiddenAccountsDuressEnter : R.string.HiddenAccountsInvalidUnlockCode));
                     return;
                 } else if (validation == HiddenAccountHelper.VALIDATE_CODE_DUPLICATE) {
                     AlertsCreator.showSimpleAlert(this, LocaleController.getString(R.string.HiddenAccountsDuplicateUnlockCode));
@@ -294,12 +343,12 @@ public class HiddenAccountsActivity extends UniversalFragment {
                     AlertsCreator.showSimpleAlert(this, LocaleController.getString(R.string.HiddenAccountsUnlockCodeMatchesAppPasscode));
                     return;
                 }
-                if (!TextUtils.equals(firstCode, secondCode)) {
-                    AlertsCreator.showSimpleAlert(this, LocaleController.getString(R.string.HiddenAccountsUnlockCodesDoNotMatch));
+                if (duress) {
+                    alertDialog.dismiss();
+                    listView.adapter.update(true);
                     return;
                 }
                 HiddenAccountHelper.setHiddenAccountCode(account, firstCode);
-                HiddenAccountHelper.clearUnlockedHiddenAccount();
                 alertDialog.dismiss();
                 notifySettingsChanged(account);
                 if (listView != null && listView.adapter != null) {
@@ -317,6 +366,10 @@ public class HiddenAccountsActivity extends UniversalFragment {
     }
 
     private EditTextBoldCursor createCodeField(Context context, CharSequence hint) {
+        return createCodeField(context, hint, 4);
+    }
+
+    private EditTextBoldCursor createCodeField(Context context, CharSequence hint, int length) {
         EditTextBoldCursor editText = new EditTextBoldCursor(context);
         editText.setBackground(null);
         editText.setLineColors(Theme.getColor(Theme.key_dialogInputField), Theme.getColor(Theme.key_dialogInputFieldActivated), Theme.getColor(Theme.key_text_RedBold));
@@ -326,7 +379,7 @@ public class HiddenAccountsActivity extends UniversalFragment {
         editText.setHintTextColor(Theme.getColor(Theme.key_dialogTextHint));
         editText.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         editText.setTransformationMethod(PasswordTransformationMethod.getInstance());
-        editText.setFilters(new InputFilter[] {new InputFilter.LengthFilter(4)});
+        editText.setFilters(new InputFilter[] {new InputFilter.LengthFilter(length)});
         editText.setSingleLine(true);
         editText.setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         editText.setCursorSize(AndroidUtilities.dp(20));
@@ -336,6 +389,7 @@ public class HiddenAccountsActivity extends UniversalFragment {
     }
 
     private void notifySettingsChanged(int account) {
+        LaunchActivity.refreshDrawerItems();
         ContactsController.getInstance(account).checkAppAccount();
         NotificationsController.getInstance(account).showNotifications();
         MediaDataController.getInstance(UserConfig.selectedAccount).buildShortcuts();

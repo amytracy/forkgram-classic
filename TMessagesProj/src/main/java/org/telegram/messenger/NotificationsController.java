@@ -586,6 +586,9 @@ public class NotificationsController extends BaseController implements Notificat
             }
             if (!popupArray.isEmpty() && isShowContent()) {
                 AndroidUtilities.runOnUIThread(() -> {
+                    if (HiddenAccountHelper.isAccountHidden(currentAccount)) {
+                        return;
+                    }
                     popupReplyMessages = popupArray;
                     Intent popupIntent = new Intent(ApplicationLoader.applicationContext, PopupNotificationActivity.class);
                     popupIntent.putExtra("force", true);
@@ -1351,6 +1354,9 @@ public class NotificationsController extends BaseController implements Notificat
             if (!popupArrayAdd.isEmpty() && isShowContent()) {
                 int popupFinal = popup;
                 AndroidUtilities.runOnUIThread(() -> {
+                    if (HiddenAccountHelper.isAccountHidden(currentAccount)) {
+                        return;
+                    }
                     popupMessages.addAll(0, popupArrayAdd);
                     if (ApplicationLoader.mainInterfacePaused || !ApplicationLoader.isScreenOn) {
                         if (popupFinal == 3 || popupFinal == 1 && ApplicationLoader.isScreenOn || popupFinal == 2 && !ApplicationLoader.isScreenOn) {

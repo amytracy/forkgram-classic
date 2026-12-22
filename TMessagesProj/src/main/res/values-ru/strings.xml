@@ -34,6 +34,14 @@
     <string name="HiddenAccountsNeedVisibleAccount">Хотя бы один добавленный аккаунт должен оставаться видимым.</string>
     <string name="HiddenAccountsNeedsPasscodeOrStealthMode">Чтобы скрывать аккаунты, включите код-пароль Telegram или режим невидимки.</string>
     <string name="HiddenAccountsOnlyShowWhenSignedInAsHiddenAccount">Показывать настройки только в скрытом аккаунте</string>
+    <string name="HiddenAccountsDuress">Аварийный выход</string>
+    <string name="HiddenAccountsDuressSet">Задать аварийный PIN-код</string>
+    <string name="HiddenAccountsDuressChange">Изменить аварийный PIN-код</string>
+    <string name="HiddenAccountsDuressDisable">Отключить аварийный PIN-код</string>
+    <string name="HiddenAccountsDuressCache">Очищать кэш при аварийном выходе</string>
+    <string name="HiddenAccountsDuressEnter">Введите 6 цифр</string>
+    <string name="HiddenAccountsDuressConflict">Первые четыре цифры аварийного PIN-кода не должны совпадать с кодом открытия скрытого аккаунта.</string>
+    <string name="HiddenAccountsDuressInfo">Ввод шестизначного PIN-кода в поиске чатов сразу завершит сеансы всех скрытых аккаунтов и удалит их локальные данные Gram Wallet. Общие файлы при очистке кэша сохранятся.</string>
     <string name="HiddenAccountsOptions">Параметры</string>
     <string name="HiddenAccountsPasscodeModeInfo">Скрытые аккаунты используют отдельный код из 4 цифр. Если включён код-пароль, ввод кода скрытого аккаунта на экране код-пароля открывает этот аккаунт на текущий сеанс.</string>
     <string name="HiddenAccountsRemoveHiddenAccount">Убрать из скрытых аккаунтов</string>
