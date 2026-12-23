@@ -112,6 +112,7 @@ import androidx.dynamicanimation.animation.DynamicAnimation;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.recyclerview.ChatListItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -3911,7 +3912,7 @@ public class ChatActivityEnterView extends BlurredFrameLayout implements Notific
                         if (senderSelectPopupWindow == null) {
                             return;
                         }
-                        Dialog d = new Dialog(getContext(), R.style.TransparentDialogNoAnimation);
+                        Dialog d = new AccountDialog(getContext(), R.style.TransparentDialogNoAnimation);
                         FrameLayout aFrame = new FrameLayout(getContext());
                         aFrame.addView(avatar, LayoutHelper.createFrame(SenderSelectPopup.AVATAR_SIZE_DP, SenderSelectPopup.AVATAR_SIZE_DP, Gravity.LEFT));
                         d.setContentView(aFrame);

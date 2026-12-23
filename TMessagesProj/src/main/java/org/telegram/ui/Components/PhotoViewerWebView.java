@@ -251,7 +251,7 @@ public class PhotoViewerWebView extends FrameLayout {
         this.photoViewer = photoViewer;
 
         pipItem = pip;
-        webView = new WebView(context) {
+        webView = new AccountWebView(context) {
             @Override
             public boolean onTouchEvent(MotionEvent event) {
                 processTouch(event);

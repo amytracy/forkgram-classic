@@ -117,10 +117,12 @@ import androidx.viewpager.widget.ViewPager;
 
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.forkgram.HiddenAccountHelper;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotGuardHelper;
 import org.telegram.messenger.ChatObject;
+import org.telegram.ui.Components.AccountWebView;
 import org.telegram.utils.code.highlight.CodeHighlighting;
 import org.telegram.utils.code.highlight.PrismaTokenStyles;
 import org.telegram.messenger.DownloadController;
@@ -5732,6 +5734,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 //windowLayoutParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN;
                 windowView.setFocusable(false);
                 containerView.setFocusable(false);
+                if (HiddenAccountHelper.shouldBlockScreenshots(currentAccount)) {
+                    windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
+                }
                 wm.addView(windowView, windowLayoutParams);
             } catch (Exception e) {
                 FileLog.e(e);
@@ -9142,7 +9147,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
 
         private WebpageAdapter parentAdapter;
 
-        public class TouchyWebView extends WebView {
+        public class TouchyWebView extends AccountWebView {
 
             public TouchyWebView(Context context) {
                 super(context);

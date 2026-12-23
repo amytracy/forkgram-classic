@@ -1,6 +1,5 @@
 package org.telegram.ui.Components;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Color;
@@ -18,6 +17,7 @@ import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.INavigationLayout;
 import org.telegram.ui.ActionBar.Theme;
@@ -25,7 +25,7 @@ import org.telegram.ui.LaunchActivity;
 
 import java.util.ArrayList;
 
-public class OverlayActionBarLayoutDialog extends Dialog implements INavigationLayout.INavigationLayoutDelegate {
+public class OverlayActionBarLayoutDialog extends AccountDialog implements INavigationLayout.INavigationLayoutDelegate {
     private Theme.ResourcesProvider resourcesProvider;
     private INavigationLayout actionBarLayout;
     private FrameLayout frameLayout;

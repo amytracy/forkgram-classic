@@ -129,6 +129,7 @@ import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.ArticleViewer;
 import org.telegram.ui.CameraScanActivity;
 import org.telegram.ui.ChatActivity;
+import org.telegram.ui.Components.AccountWebView;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.AnimatedFileDrawable;
 import org.telegram.ui.Components.AnimatedFileNative;
@@ -3970,7 +3971,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
         }
     }
 
-    public static class MyWebView extends WebView {
+    public static class MyWebView extends AccountWebView {
         private final int tag = tags++;
         private boolean isPageLoaded;
         private Runnable whenPageLoaded;
@@ -4732,7 +4733,7 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
                             return false;
                         }
                     } else {
-                        WebView newWebView = new WebView(view.getContext());
+                        WebView newWebView = new AccountWebView(view.getContext());
                         newWebView.setWebViewClient(new WebViewClient() {
                             @Override
                             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {

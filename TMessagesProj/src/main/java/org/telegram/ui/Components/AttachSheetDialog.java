@@ -14,7 +14,6 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.TimeAnimator;
 import android.animation.ValueAnimator;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
@@ -62,6 +61,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.utils.LeakDetector;
 import org.telegram.messenger.utils.WindowVisibilityManager;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeDescription;
@@ -78,7 +78,7 @@ import java.util.ArrayList;
  * keyboard only moves what sits at the sheet's bottom, never the sheet itself. The root dims what is behind the sheet, closes the sheet on a tap
  * outside of it or when a list inside drags it down far enough, and runs the default close animations.
  */
-public abstract class AttachSheetDialog extends Dialog {
+public abstract class AttachSheetDialog extends AccountDialog {
 
     protected int currentAccount = UserConfig.selectedAccount;
     protected final Theme.ResourcesProvider resourcesProvider;

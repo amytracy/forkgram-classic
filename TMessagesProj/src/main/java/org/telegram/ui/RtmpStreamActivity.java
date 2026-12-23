@@ -80,6 +80,7 @@ import org.telegram.messenger.broadcast.RtmpStreamPlayer;
 import org.telegram.messenger.voip.VoIPService;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_phone;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -114,7 +115,7 @@ import org.telegram.utils.glass.source.GlassSourceColor;
  * lies, and there the picture goes under the system bars and the cutout, with the controls over
  * it, clear of them. Other group calls have {@link GroupCallActivity}.
  */
-public class RtmpStreamActivity extends Dialog implements NotificationCenter.NotificationCenterDelegate, VoIPService.StateListener {
+public class RtmpStreamActivity extends AccountDialog implements NotificationCenter.NotificationCenterDelegate, VoIPService.StateListener {
 
     public static RtmpStreamActivity instance;
 

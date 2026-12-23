@@ -20,7 +20,6 @@ import android.view.ViewGroup
 import android.view.ViewConfiguration
 import android.view.ViewOutlineProvider
 import android.util.LruCache
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -411,7 +410,7 @@ object PodcastLibraryAlert {
         }
 
         private fun askUrl() {
-            val input = EditText(context).apply {
+            val input = AccountEditText(context).apply {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
                 setTextColor(Theme.getColor(Theme.key_dialogTextBlack, provider))
                 setHintTextColor(Theme.getColor(Theme.key_dialogTextGray2, provider))

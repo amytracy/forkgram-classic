@@ -130,6 +130,7 @@ import org.telegram.tgnet.Vector;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_phone;
 import org.telegram.tgnet.tl.TL_update;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
@@ -9899,7 +9900,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
             }
         }
 
-        private static final class EncryptionCallDialog extends Dialog {
+        private static final class EncryptionCallDialog extends AccountDialog {
 
             private final View windowView;
             private final CallEncryptionCell cell;

@@ -53,6 +53,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.AdjustPanLayoutHelper;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.FloatingToolbar;
@@ -676,7 +677,7 @@ public class PhotoViewerCaptionEnterView extends FrameLayout implements Notifica
 
                     @Override
                     public Dialog getVisibleDialog() {
-                        return new Dialog(PhotoViewerCaptionEnterView.this.getContext()) {
+                        return new AccountDialog(PhotoViewerCaptionEnterView.this.getContext()) {
                             @Override
                             public void dismiss() {
                                 if (getParentActivity() instanceof LaunchActivity && ((LaunchActivity) getParentActivity()).getActionBarLayout() != null) {

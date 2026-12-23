@@ -456,7 +456,7 @@ public class EmbedBottomSheet extends BottomSheet {
         containerLayout.setOnTouchListener((v, event) -> true);
         setCustomView(containerLayout);
 
-        webView = new WebView(context) {
+        webView = new AccountWebView(context) {
             @Override
             protected void onAttachedToWindow() {
                 AndroidUtilities.checkAndroidTheme(context, true);

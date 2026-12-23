@@ -86,7 +86,7 @@ import org.telegram.utils.glass.GlassEngine;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+public class BottomSheet extends AccountDialog implements BaseFragment.AttachedSheet {
     private final static boolean AVOID_SYSTEM_CUTOUT_FULLSCREEN = false;
 
     protected int currentAccount = UserConfig.selectedAccount;

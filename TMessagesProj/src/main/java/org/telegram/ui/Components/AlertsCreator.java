@@ -3290,7 +3290,7 @@ public class AlertsCreator {
         }
 
         NumberTextView checkTextView = new NumberTextView(context);
-        EditText editTextView = new EditText(context);
+        EditText editTextView = new AccountEditText(context);
         ThemeBind.textColor(editTextView, Theme.key_voipgroup_actionBarItems);
         editTextView.setHint(peerId > 0 ? LocaleController.getString(R.string.UserBio) : LocaleController.getString(R.string.DescriptionPlaceholder));
         editTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
@@ -3435,7 +3435,7 @@ public class AlertsCreator {
         LinearLayout dialogView = new LinearLayout(context);
         dialogView.setOrientation(LinearLayout.VERTICAL);
 
-        EditText firstNameEditTextView = new EditText(context);
+        EditText firstNameEditTextView = new AccountEditText(context);
         ThemeBind.textColor(firstNameEditTextView, Theme.key_voipgroup_actionBarItems);
         firstNameEditTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         firstNameEditTextView.setMaxLines(1);
@@ -3451,7 +3451,7 @@ public class AlertsCreator {
 
         EditText lastNameEditTextView = null;
         if (peerId > 0) {
-            lastNameEditTextView = new EditText(context);
+            lastNameEditTextView = new AccountEditText(context);
             ThemeBind.textColor(lastNameEditTextView, Theme.key_voipgroup_actionBarItems);
             lastNameEditTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
             lastNameEditTextView.setMaxLines(1);
@@ -8716,7 +8716,7 @@ public class AlertsCreator {
         FrameLayout dialogView = new FrameLayout(context);
         dialogView.setClipChildren(false);
 
-        EditText editTextView = new EditText(context);
+        EditText editTextView = new AccountEditText(context);
         ThemeBind.textColor(editTextView, Theme.key_windowBackgroundWhiteBlackText);
         editTextView.setHint(LocaleController.getString(R.string.SuggestedMessageDeclineReasonHint));
         ThemeBind.hintTextColor(editTextView, Theme.key_windowBackgroundWhiteHintText);

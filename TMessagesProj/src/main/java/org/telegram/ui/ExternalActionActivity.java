@@ -29,6 +29,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
@@ -71,6 +72,8 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
 
     private Runnable lockRunnable;
 
+    private FlagSecureReason flagSecureReason;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ApplicationLoader.postInitApplication();
@@ -78,14 +81,10 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setTheme(R.style.Theme_TMessages);
         getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
-        if (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture) {
-            try {
-                getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-                AndroidUtilities.logFlagSecure();
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
+        flagSecureReason = new FlagSecureReason(getWindow(), () ->
+                HiddenAccountHelper.shouldBlockScreenshots(UserConfig.selectedAccount) ||
+                (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture));
+        flagSecureReason.attach();
 
         super.onCreate(savedInstanceState);
 
@@ -417,6 +416,7 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
         }
         ConnectionsManager.getInstance(UserConfig.selectedAccount).setAppPaused(true, false);
         UserConfig.selectedAccount = account;
+        flagSecureReason.invalidate();
         UserConfig.getInstance(0).saveConfig(false);
         if (!ApplicationLoader.mainInterfacePaused) {
             ConnectionsManager.getInstance(UserConfig.selectedAccount).setAppPaused(false, false);
@@ -522,6 +522,7 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
 
     @Override
     protected void onDestroy() {
+        flagSecureReason.detach();
         super.onDestroy();
         onFinish();
     }
@@ -529,6 +530,7 @@ public class ExternalActionActivity extends Activity implements INavigationLayou
     @Override
     protected void onResume() {
         super.onResume();
+        flagSecureReason.invalidate();
         actionBarLayout.onResume();
         if (AndroidUtilities.isTablet() && layersActionBarLayout != null) {
             layersActionBarLayout.onResume();

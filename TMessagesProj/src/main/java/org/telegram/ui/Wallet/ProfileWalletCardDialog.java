@@ -6,7 +6,6 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
-import android.app.Dialog;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -38,6 +37,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_wallet;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.ColoredImageSpan;
@@ -60,7 +60,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
 import java.math.BigDecimal;
 
 /** A read-only view of the card published on a user's profile. */
-public class ProfileWalletCardDialog extends Dialog {
+public class ProfileWalletCardDialog extends AccountDialog {
     private final BaseFragment fragment;
     private final ProfileBalanceView anchor;
     private final TL_wallet.card profileCard;

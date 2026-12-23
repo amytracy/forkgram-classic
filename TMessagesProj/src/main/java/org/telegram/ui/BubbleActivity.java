@@ -21,6 +21,7 @@ import androidx.annotation.NonNull;
 
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLog;
@@ -28,6 +29,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.forkgram.HiddenAccountHelper;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.DrawerLayoutContainer;
 import org.telegram.ui.ActionBar.INavigationLayout;
@@ -63,6 +65,8 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
     private int networkResumedAccount = -1;
     private boolean isResumed;
 
+    private FlagSecureReason flagSecureReason;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ApplicationLoader.postInitApplication();
@@ -70,14 +74,10 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setTheme(R.style.Theme_TMessages);
         getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
-        if (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture) {
-            try {
-                getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
-                AndroidUtilities.logFlagSecure();
-            } catch (Exception e) {
-                FileLog.e(e);
-            }
-        }
+        flagSecureReason = new FlagSecureReason(getWindow(), () ->
+                HiddenAccountHelper.shouldBlockScreenshots(currentAccount) ||
+                (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture));
+        flagSecureReason.attach();
 
         super.onCreate(savedInstanceState);
 
@@ -154,6 +154,7 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
             return false;
         }
         currentAccount = intent.getIntExtra("currentAccount", UserConfig.selectedAccount);
+        flagSecureReason.invalidate();
         if (!UserConfig.isValidAccount(currentAccount)) {
             finish();
             return false;
@@ -250,6 +251,7 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onDestroy() {
+        flagSecureReason.detach();
         super.onDestroy();
         pauseNetwork();
         if (currentAccount != -1) {
@@ -288,6 +290,7 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        flagSecureReason.invalidate();
         isResumed = true;
         resumeNetwork();
         actionBarLayout.onResume();

@@ -10,7 +10,6 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
 import android.annotation.SuppressLint;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
@@ -74,6 +73,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.support.SparseLongArray;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -2550,7 +2550,7 @@ public class Bulletin {
 
     // to make bulletin above everything
     // use as BulletinFactory.of(BulletinWindow.make(context), resourcesProvider)...
-    public static class BulletinWindow extends Dialog {
+    public static class BulletinWindow extends AccountDialog {
 
         public static BulletinWindowLayout make(Context context, Delegate delegate) {
             return new BulletinWindow(context, delegate).container;

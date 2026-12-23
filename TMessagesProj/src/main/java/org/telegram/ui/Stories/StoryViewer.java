@@ -50,6 +50,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.viewpager.widget.ViewPager;
 
 import androidx.media3.exoplayer.ExoPlayer;
+import org.telegram.messenger.FlagSecureReason;
+import org.telegram.messenger.forkgram.HiddenAccountHelper;
 import org.telegram.ui.AspectRatioFrameLayout;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -425,6 +427,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             WindowManager.LayoutParams.FLAG_LAYOUT_INSET_DECOR |
             WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS |
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        if (HiddenAccountHelper.shouldBlockScreenshots(currentAccount)) {
+            windowLayoutParams.flags |= WindowManager.LayoutParams.FLAG_SECURE;
+        }
         isClosed = false;
         unreadStateChanged = false;
 
@@ -2875,7 +2880,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         if (BuildVars.DEBUG_PRIVATE_VERSION) {
             return;
         }
-        allowScreenshots = !isShowing || allowScreenshots;
+        allowScreenshots = !isShowing || (allowScreenshots && !HiddenAccountHelper.shouldBlockScreenshots(currentAccount));
         if (this.allowScreenshots != allowScreenshots) {
             this.allowScreenshots = allowScreenshots;
 
@@ -2887,7 +2892,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             }
             if (ATTACH_TO_FRAGMENT) {
                 if (fragment.getParentActivity() != null) {
-                    if (allowScreenshots) {
+                    if (allowScreenshots && !FlagSecureReason.isSecuredNow(fragment.getParentActivity().getWindow())) {
                         fragment.getParentActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
                         AndroidUtilities.logFlagSecure();
                     } else {

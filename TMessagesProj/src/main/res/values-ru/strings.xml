@@ -49,6 +49,9 @@
     <string name="HiddenAccountsShowAccount">Показать аккаунт</string>
     <string name="HiddenAccountsStateHidden">Скрыт</string>
     <string name="HiddenAccountsStateVisible">Виден</string>
+    <string name="HiddenAccountsBlockScreenshots">Запретить скриншоты</string>
+    <string name="HiddenAccountsIncognitoKeyboard">Режим инкогнито клавиатуры</string>
+    <string name="HiddenAccountsPrivacyInfo">Настройки действуют во всех скрытых аккаунтах. Клавиатура может проигнорировать просьбу не запоминать вводимый текст.</string>
     <string name="HiddenAccountsStealthMode">Режим невидимки</string>
     <string name="HiddenAccountsStealthModeInfo">Режим невидимки прячет скрытые аккаунты без обычного код-пароля. Введите код скрытого аккаунта в поле поиска чатов, чтобы открыть этот аккаунт на текущий сеанс.</string>
     <string name="HiddenAccountsStealthModeRequiresPasscodeOff">Отключите код-пароль Telegram, прежде чем включать режим невидимки.</string>

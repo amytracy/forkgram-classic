@@ -44,6 +44,8 @@ public class HiddenAccountsActivity extends UniversalFragment {
     private static final int ID_DURESS = 3;
     private static final int ID_DURESS_DISABLE = 4;
     private static final int ID_DURESS_CACHE = 5;
+    private static final int ID_BLOCK_SCREENSHOTS = 6;
+    private static final int ID_INCOGNITO_KEYBOARD = 7;
     private static final int ACCOUNT_ID_OFFSET = 100;
 
     @Override
@@ -76,6 +78,12 @@ public class HiddenAccountsActivity extends UniversalFragment {
         } else {
             items.add(UItem.asShadow(LocaleController.getString(R.string.HiddenAccountsNeedsPasscodeOrStealthMode)));
         }
+
+        items.add(UItem.asCheck(ID_BLOCK_SCREENSHOTS, LocaleController.getString(R.string.HiddenAccountsBlockScreenshots))
+                .setChecked(HiddenAccountHelper.getBlockScreenshots()));
+        items.add(UItem.asCheck(ID_INCOGNITO_KEYBOARD, LocaleController.getString(R.string.HiddenAccountsIncognitoKeyboard))
+                .setChecked(HiddenAccountHelper.getIncognitoKeyboard()));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.HiddenAccountsPrivacyInfo)));
 
         if (unlocked) {
             boolean configured = HiddenAccountHelper.hasDuressPin();
@@ -111,6 +119,16 @@ public class HiddenAccountsActivity extends UniversalFragment {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_BLOCK_SCREENSHOTS || item.id == ID_INCOGNITO_KEYBOARD) {
+            if (item.id == ID_BLOCK_SCREENSHOTS) {
+                HiddenAccountHelper.setBlockScreenshots(!HiddenAccountHelper.getBlockScreenshots());
+            } else {
+                HiddenAccountHelper.setIncognitoKeyboard(!HiddenAccountHelper.getIncognitoKeyboard());
+            }
+            refreshPrivacy();
+            listView.adapter.update(true);
+            return;
+        }
         if (item.id == ID_STEALTH_MODE) {
             toggleStealthMode();
             return;
@@ -388,7 +406,14 @@ public class HiddenAccountsActivity extends UniversalFragment {
         return editText;
     }
 
+    private void refreshPrivacy() {
+        if (getParentActivity() instanceof LaunchActivity) {
+            ((LaunchActivity) getParentActivity()).refreshAccountPrivacy();
+        }
+    }
+
     private void notifySettingsChanged(int account) {
+        refreshPrivacy();
         LaunchActivity.refreshDrawerItems();
         ContactsController.getInstance(account).checkAppAccount();
         NotificationsController.getInstance(account).showNotifications();

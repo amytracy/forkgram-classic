@@ -8,7 +8,6 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.res.Configuration;
@@ -66,6 +65,7 @@ import androidx.core.math.MathUtils;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.GridLayoutManager;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -5872,7 +5872,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
         void onRecentCleared();
     }
 
-    private class SelectStatusDurationDialog extends Dialog {
+    private class SelectStatusDurationDialog extends AccountDialog {
         private ImageViewEmoji imageViewEmoji;
         private ImageReceiver imageReceiver;
         private Rect from = new Rect(), to = new Rect(), current = new Rect();

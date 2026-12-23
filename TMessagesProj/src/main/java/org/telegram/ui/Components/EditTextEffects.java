@@ -16,7 +16,6 @@ import android.text.Spannable;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.MotionEvent;
-import android.widget.EditText;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
@@ -29,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 
-public class EditTextEffects extends EditText {
+public class EditTextEffects extends AccountEditText {
     private final static int SPOILER_TIMEOUT = 10000;
 
     private List<SpoilerEffect> spoilers = new ArrayList<>();
@@ -68,7 +67,7 @@ public class EditTextEffects extends EditText {
     private boolean clipToPadding;
 
     public EditTextEffects(Context context) {
-        super(context, null, 0, R.style.EditTextNoBackgroundStyle);
+        super(context, R.style.EditTextNoBackgroundStyle);
 
         if (Looper.getMainLooper().getThread() == Thread.currentThread()) {
             clickDetector = new SpoilersClickDetector(this, spoilers, this::onSpoilerClicked);

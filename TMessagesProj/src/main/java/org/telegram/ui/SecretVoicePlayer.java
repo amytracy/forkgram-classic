@@ -6,7 +6,6 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
-import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Bitmap;
@@ -56,6 +55,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -74,7 +74,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
 
 import java.io.File;
 
-public class SecretVoicePlayer extends Dialog {
+public class SecretVoicePlayer extends AccountDialog {
 
     public final Context context;
 

@@ -28,6 +28,8 @@ object HiddenAccountHelper {
     private const val DURESS_CACHE = "fg_duressClearCache"
 
     private const val PREFS_NAME = "mainconfig"
+    private const val KEY_BLOCK_SCREENSHOTS = "fg_hiddenBlockScreenshots"
+    private const val KEY_INCOGNITO_KEYBOARD = "fg_hiddenIncognitoKeyboard"
     private const val KEY_STEALTH_MODE = "fg_hiddenAccountsStealthMode"
     private const val KEY_SETTINGS_ONLY_WHEN_HIDDEN = "fg_hiddenAccountsSettingsOnlyWhenHidden"
     private const val KEY_HASH_PREFIX = "fg_hiddenAccountHash_"
@@ -54,6 +56,19 @@ object HiddenAccountHelper {
     private fun getSaltKey(account: Int): String {
         return KEY_SALT_PREFIX + account
     }
+
+    @JvmStatic
+    var blockScreenshots: Boolean
+        get() = preferences.getBoolean(KEY_BLOCK_SCREENSHOTS, false)
+        set(value) = preferences.edit().putBoolean(KEY_BLOCK_SCREENSHOTS, value).apply()
+
+    @JvmStatic
+    var incognitoKeyboard: Boolean
+        get() = preferences.getBoolean(KEY_INCOGNITO_KEYBOARD, false)
+        set(value) = preferences.edit().putBoolean(KEY_INCOGNITO_KEYBOARD, value).apply()
+
+    @JvmStatic
+    fun shouldBlockScreenshots(account: Int): Boolean = blockScreenshots && isAccountHidden(account)
 
     @JvmStatic
     fun canUseHiddenAccounts(): Boolean {

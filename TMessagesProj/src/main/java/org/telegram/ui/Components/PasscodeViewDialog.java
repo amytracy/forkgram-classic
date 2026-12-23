@@ -1,6 +1,5 @@
 package org.telegram.ui.Components;
 
-import android.app.Dialog;
 import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,12 +22,13 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.DrawerLayoutContainer;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.MessageSendPreview;
 
-public class PasscodeViewDialog extends Dialog {
+public class PasscodeViewDialog extends AccountDialog {
 
     public final Context context;
 

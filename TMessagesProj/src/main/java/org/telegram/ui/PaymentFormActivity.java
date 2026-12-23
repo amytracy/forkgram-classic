@@ -86,6 +86,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.telegram.PhoneFormat.PhoneFormat;
+import org.telegram.messenger.FlagSecureReason;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
@@ -130,6 +131,7 @@ import org.telegram.ui.Cells.TextDetailSettingsCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextPriceCell;
 import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.AccountWebView;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.Bulletin;
 import org.telegram.ui.Components.BulletinFactory;
@@ -567,7 +569,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                 if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && !paymentForm.invoice.test) {
                     getParentActivity().getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
                     AndroidUtilities.logFlagSecure();
-                } else if (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture) {
+                } else if ((SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture)
+                        && !FlagSecureReason.isSecuredNow(getParentActivity().getWindow())) {
                     getParentActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
                     AndroidUtilities.logFlagSecure();
                 }
@@ -1188,7 +1191,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                 doneItem.setEnabled(false);
                 doneItem.getContentView().setVisibility(View.INVISIBLE);
                 AndroidUtilities.checkAndroidTheme(context, true);
-                webView = new WebView(context) {
+                webView = new AccountWebView(context) {
                     @Override
                     public boolean onTouchEvent(MotionEvent event) {
                         ((ViewGroup) fragmentView).requestDisallowInterceptTouchEvent(true);
@@ -2474,7 +2477,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
 
                 AndroidUtilities.checkAndroidTheme(context, true);
                 try {
-                    webView = new WebView(context) {
+                    webView = new AccountWebView(context) {
                         @Override
                         public boolean onTouchEvent(MotionEvent event) {
                             getParent().requestDisallowInterceptTouchEvent(true);
@@ -3307,7 +3310,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
             }
         }
         try {
-            if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && Build.VERSION.SDK_INT >= 23 && (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture)) {
+            if ((currentStep == STEP_PAYMENT_INFO || currentStep == STEP_SET_PASSWORD_EMAIL) && Build.VERSION.SDK_INT >= 23 && (SharedConfig.passcodeHash.length() == 0 || SharedConfig.allowScreenCapture)
+                    && !FlagSecureReason.isSecuredNow(getParentActivity().getWindow())) {
                 getParentActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
                 AndroidUtilities.logFlagSecure();
             }

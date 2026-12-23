@@ -53,6 +53,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.AccountDialog;
 import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
@@ -725,7 +726,7 @@ public class MemberRequestsDelegate implements MemberRequestCell.OnClickListener
     }
 
 
-    private class PreviewDialog extends Dialog {
+    private class PreviewDialog extends AccountDialog {
 
         private final int shadowPaddingTop;
         private final int shadowPaddingLeft;

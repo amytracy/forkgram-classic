@@ -36,6 +36,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Components.AccountEditText;
 import org.telegram.ui.Components.LayoutHelper;
 
 import java.lang.reflect.Field;
@@ -77,7 +78,7 @@ public class WalletWordCell extends FrameLayout {
 
         setClipChildren(false);
 
-        editText = new EditText(context);
+        editText = new AccountEditText(context);
         editText.setTextSize(16);
         editText.setGravity(Gravity.CENTER_VERTICAL);
         editText.setBackground(null);

@@ -1,6 +1,5 @@
 package org.telegram.ui.ActionBar;
 
-import android.app.Dialog;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -23,7 +22,7 @@ import org.telegram.messenger.R;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.LaunchActivity;
 
-public class BottomSheetTabDialog extends Dialog {
+public class BottomSheetTabDialog extends AccountDialog {
 
     public static BottomSheetTabsOverlay.Sheet checkSheet(BottomSheetTabsOverlay.Sheet sheet) {
         BaseFragment fragment = LaunchActivity.getSafeLastFragment();

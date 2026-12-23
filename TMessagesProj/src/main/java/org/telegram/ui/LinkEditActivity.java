@@ -58,6 +58,7 @@ import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
+import org.telegram.ui.Components.AccountEditText;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
@@ -275,7 +276,7 @@ public class LinkEditActivity extends BaseFragment {
         resetUses();
         linearLayout.addView(usesChooseView);
 
-        usesEditText = new EditText(context) {
+        usesEditText = new AccountEditText(context) {
             @Override
             public boolean onTouchEvent(MotionEvent event) {
                 if (event.getAction() == MotionEvent.ACTION_UP) {
@@ -481,7 +482,7 @@ public class LinkEditActivity extends BaseFragment {
             }
         }
 
-        nameEditText = new EditText(context) {
+        nameEditText = new AccountEditText(context) {
             @SuppressLint("ClickableViewAccessibility")
             @Override
             public boolean onTouchEvent(MotionEvent event) {

@@ -3410,6 +3410,9 @@
     <string name="HiddenAccountsDuressConflict">The first four digits of the emergency PIN cannot match a hidden account unlock code.</string>
     <string name="HiddenAccountsDuressInfo">Typing this six-digit PIN in chat search immediately signs out all hidden accounts and removes their local Gram Wallet data. Cache cleanup skips shared files.</string>
     <string name="HiddenAccountsOptions">Options</string>
+    <string name="HiddenAccountsBlockScreenshots">Block screenshots</string>
+    <string name="HiddenAccountsIncognitoKeyboard">Incognito keyboard</string>
+    <string name="HiddenAccountsPrivacyInfo">These settings apply to all hidden accounts. Your keyboard may ignore the request to stop learning from what you type.</string>
     <string name="HiddenAccountsStealthMode">Stealth mode</string>
     <string name="HiddenAccountsStealthModeRequiresPasscodeOff">Turn off Telegram passcode before enabling stealth mode.</string>
     <string name="HiddenAccountsOnlyShowWhenSignedInAsHiddenAccount">Only show settings when using a hidden account</string>

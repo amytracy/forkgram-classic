@@ -69,6 +69,7 @@ import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -489,7 +490,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
         getWindow().setFormat(PixelFormat.OPAQUE);
 
-        flagSecureReason = new FlagSecureReason(getWindow(), () -> MessagesController.getGlobalMainSettings().getBoolean("forceBlockScreenshots", false) || (SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture));
+        flagSecureReason = new FlagSecureReason(getWindow(), () ->
+                HiddenAccountHelper.shouldBlockScreenshots(UserConfig.selectedAccount) ||
+                MessagesController.getGlobalMainSettings().getBoolean("forceBlockScreenshots", false) ||
+                (SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture));
         flagSecureReason.attach();
 
         super.onCreate(savedInstanceState);
@@ -1660,6 +1664,17 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         return frameLayout;
     }
 
+    public void refreshAccountPrivacy() {
+        flagSecureReason.invalidate();
+        View focused = getCurrentFocus();
+        if (focused != null && focused.onCheckIsTextEditor()) {
+            InputMethodManager ime = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (ime != null) {
+                ime.restartInput(focused);
+            }
+        }
+    }
+
     private boolean switchingAccount;
     public void switchToAccount(int account, boolean removeAll) {
         switchToAccount(account, removeAll, obj -> new MainTabsActivity());
@@ -1676,6 +1691,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         ConnectionsManager.getInstance(currentAccount).setAppPaused(true, false);
         UserConfig.selectedAccount = account;
+        // Secure the new account before drawing it. Keep the old window protected until rebuilt.
+        if (HiddenAccountHelper.shouldBlockScreenshots(account)) {
+            flagSecureReason.invalidate();
+        }
         UserConfig.getInstance(0).saveConfig(false);
 
         checkCurrentAccount();
@@ -1719,6 +1738,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             drawerLayoutAdapter.notifyDataSetChanged();
         }
 
+        refreshAccountPrivacy();
         switchingAccount = false;
     }
 
@@ -7859,6 +7879,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        if (flagSecureReason != null) {
+            flagSecureReason.invalidate();
+        }
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);
