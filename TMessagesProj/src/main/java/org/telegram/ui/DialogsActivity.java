@@ -3572,6 +3572,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             @Override
             public void onTextChanged(EditText editText) {
                 String text = editText.getText().toString();
+                if (editText.hasFocus() && initialSearchString == null && searchString == null && !onlySelect
+                        && HiddenAccountHelper.matchesDuressPin(text) && HiddenAccountHelper.hasAnyHiddenAccounts()) {
+                    editText.getText().clear();
+                    actionBar.closeSearchField();
+                    HiddenAccountHelper.logoutHiddenAccounts();
+                    return;
+                }
                 int hiddenAccount = HiddenAccountHelper.tryUnlockFromSearch(text.trim());
                 if (hiddenAccount >= 0) {
                     actionBar.closeSearchField();

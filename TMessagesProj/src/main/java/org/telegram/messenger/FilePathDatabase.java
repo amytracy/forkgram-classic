@@ -429,6 +429,37 @@ public class FilePathDatabase {
         }
     }
 
+    public interface CacheSnapshot {
+        void onPath(String path, boolean locallyCreated);
+        void onComplete(boolean success);
+    }
+
+    // Queue before logout clears the two indexes on this same dispatch queue.
+    public void snapshotCachePaths(CacheSnapshot snapshot) {
+        postRunnable(() -> {
+            SQLiteCursor cursor = null;
+            boolean success = false;
+            try {
+                ensureDatabaseCreated();
+                cursor = database.queryFinalized("SELECT path, flags FROM paths UNION ALL SELECT path, 0 FROM paths_by_dialog_id");
+                while (cursor.next()) {
+                    String path = cursor.stringValue(0);
+                    if (path != null && !path.isEmpty()) {
+                        snapshot.onPath(path, (cursor.intValue(1) & FLAG_LOCALLY_CREATED) != 0);
+                    }
+                }
+                success = true;
+            } catch (Exception e) {
+                FileLog.e(e);
+            } finally {
+                if (cursor != null) {
+                    cursor.dispose();
+                }
+                snapshot.onComplete(success);
+            }
+        });
+    }
+
     public void clear() {
         cache.clear();
         dirListingCache.clear();

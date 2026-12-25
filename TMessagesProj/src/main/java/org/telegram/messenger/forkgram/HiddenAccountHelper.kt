@@ -7,6 +7,7 @@ import android.util.Base64
 
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
@@ -20,6 +21,11 @@ object HiddenAccountHelper {
     const val VALIDATE_CODE_INVALID = 1
     const val VALIDATE_CODE_DUPLICATE = 2
     const val VALIDATE_CODE_APP_PASSCODE = 3
+
+    const val VALIDATE_CODE_DURESS_CONFLICT = 4
+    private const val DURESS_HASH = "fg_duressHash"
+    private const val DURESS_SALT = "fg_duressSalt"
+    private const val DURESS_CACHE = "fg_duressClearCache"
 
     private const val PREFS_NAME = "mainconfig"
     private const val KEY_STEALTH_MODE = "fg_hiddenAccountsStealthMode"
@@ -232,7 +238,75 @@ object HiddenAccountHelper {
         if (SharedConfig.passcodeHash.isNotEmpty() && SharedConfig.checkPasscode(code)) {
             return VALIDATE_CODE_APP_PASSCODE
         }
+        // Check the reverse conflict when changing a four-digit unlock code.
+        // Do not store a separate verifier for the shorter prefix.
+        if (hasDuressPin() && conflictsWithDuressPin(code, ::matchesDuressPin)) {
+            return VALIDATE_CODE_DURESS_CONFLICT
+        }
         return VALIDATE_CODE_OK
+    }
+
+    @JvmStatic
+    fun hasDuressPin() = preferences.contains(DURESS_HASH) && preferences.contains(DURESS_SALT)
+
+    @JvmStatic
+    fun clearCacheOnDuress() = preferences.getBoolean(DURESS_CACHE, true)
+
+    @JvmStatic
+    fun setClearCacheOnDuress(enabled: Boolean) {
+        preferences.edit().putBoolean(DURESS_CACHE, enabled).apply()
+    }
+
+    @JvmStatic
+    fun disableDuressPin() {
+        preferences.edit().remove(DURESS_HASH).remove(DURESS_SALT).apply()
+    }
+
+    internal fun conflictsWithDuressPin(prefix: String, matches: (String) -> Boolean) =
+        (0..99).any { matches(prefix + it.toString().padStart(2, '0')) }
+
+    internal fun isPin(code: String) = code.length == 6 && code.all { it in '0'..'9' }
+
+    @JvmStatic
+    fun setDuressPin(code: String): Int {
+        if (!isPin(code)) return VALIDATE_CODE_INVALID
+        if (findHiddenAccountByCode(code.take(4)) >= 0) return VALIDATE_CODE_DURESS_CONFLICT
+        if (SharedConfig.passcodeHash.isNotEmpty() && SharedConfig.checkPasscode(code)) {
+            return VALIDATE_CODE_APP_PASSCODE
+        }
+        val salt = ByteArray(16).also { Utilities.random.nextBytes(it) }
+        preferences.edit()
+            .putString(DURESS_HASH, hashUnlockCode(code, salt))
+            .putString(DURESS_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
+            .apply()
+        return VALIDATE_CODE_OK
+    }
+
+    @JvmStatic
+    fun matchesDuressPin(code: String): Boolean {
+        return isPin(code) && hasDuressPin() && checkCode(DURESS_HASH, DURESS_SALT, code)
+    }
+
+    @JvmStatic
+    fun logoutHiddenAccounts() {
+        val active = (0 until UserConfig.MAX_ACCOUNT_COUNT).filter { UserConfig.getInstance(it).isClientActivated }
+        val hidden = active.filter { isAccountHidden(it) }
+        if (hidden.isEmpty()) return
+        clearUnlockedHiddenAccount()
+        runDuressLogout(hidden, UserConfig.selectedAccount, clearCacheOnDuress(),
+            { DuressCache.schedule(active, hidden) },
+            { MessagesController.getInstance(it).performLogout(1) })
+
+        searchUnlockBadTries = 0
+        searchUnlockRetryUntil = 0L
+    }
+
+    internal fun runDuressLogout(hidden: List<Int>, selected: Int, clearCache: Boolean,
+                                scheduleCache: () -> Unit, logout: (Int) -> Unit) {
+        if (hidden.isEmpty()) return
+        if (clearCache) scheduleCache()
+        // Leave the selected account until last so the fallback never selects another target.
+        hidden.sortedBy { it == selected }.forEach(logout)
     }
 
     @JvmStatic
@@ -268,6 +342,7 @@ object HiddenAccountHelper {
         editor.remove(getSaltKey(account))
         if (!hasOtherHiddenAccounts) {
             editor.putBoolean(KEY_SETTINGS_ONLY_WHEN_HIDDEN, false)
+            editor.remove(DURESS_HASH).remove(DURESS_SALT)
         }
         editor.apply()
         synchronized(this) {
@@ -339,9 +414,13 @@ object HiddenAccountHelper {
     }
 
     private fun checkUnlockCode(account: Int, code: String): Boolean {
+        return checkCode(getHashKey(account), getSaltKey(account), code)
+    }
+
+    private fun checkCode(hashKey: String, saltKey: String, code: String): Boolean {
         val settings = preferences
-        val hash = settings.getString(getHashKey(account), "").orEmpty()
-        val saltString = settings.getString(getSaltKey(account), "").orEmpty()
+        val hash = settings.getString(hashKey, "").orEmpty()
+        val saltString = settings.getString(saltKey, "").orEmpty()
         if (hash.isEmpty() || saltString.isEmpty()) {
             return false
         }
